@@ -45,6 +45,12 @@ function fallbackBanner(site: {
   }
 }
 
+const CLIENT_COUNT_FORMAT = new Intl.NumberFormat('es-MX')
+
+function formatClientCount(value: number): string {
+  return CLIENT_COUNT_FORMAT.format(Math.max(0, Math.round(value)))
+}
+
 export function HeroCarousel({ banners }: HeroCarouselProps) {
   const { theme } = useStore()
   const [siteContent, setSiteContent] = useState<{
@@ -52,6 +58,7 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
     heroTitle: string
     heroDescription: string
   } | null>(null)
+  const [clientCount, setClientCount] = useState<number | null>(null)
   const slides = useMemo(() => (banners.length > 0 ? banners : [fallbackBanner(siteContent)]), [banners, siteContent])
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -61,6 +68,19 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
     void api.content.get().then((response) => {
       if (!cancelled) setSiteContent(response.site)
     }).catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void api
+      .getPublicStats()
+      .then((stats) => {
+        if (!cancelled) setClientCount(stats.totalClientes)
+      })
+      .catch(() => undefined)
     return () => {
       cancelled = true
     }
@@ -166,24 +186,21 @@ export function HeroCarousel({ banners }: HeroCarouselProps) {
               </div>
 
               <div className="mt-8 flex items-center gap-4">
-                <div className="flex -space-x-2">
-                  {['L', 'M', 'A', 'R'].map((letter, position) => (
-                    <span
-                      key={letter}
-                      className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0a0a13] text-[10px] font-bold text-white"
-                      style={{
-                        background: `linear-gradient(135deg, rgb(var(--primary-rgb) / ${0.9 - position * 0.13}), rgb(var(--secondary-rgb) / ${0.7 - position * 0.1}))`,
-                      }}
-                    >
-                      {letter}
-                    </span>
-                  ))}
-                </div>
+                <span
+                  aria-label={
+                    clientCount === null
+                      ? 'Cargando número de clientes'
+                      : `${formatClientCount(clientCount)} clientes`
+                  }
+                  className="grid h-11 min-w-[2.75rem] place-items-center rounded-full border-2 border-[#0a0a13] bg-gradient-to-br from-primary to-secondary px-2 text-[11px] font-extrabold text-white shadow-glow-sm"
+                >
+                  {clientCount === null ? '—' : formatClientCount(clientCount)}
+                </span>
                 <div>
                   <div className="flex gap-0.5 text-accent" aria-label="Calificación 5 de 5">
                     {Array.from({ length: 5 }).map((_, star) => (
                       <span key={star} className="text-[11px]">
-                        â˜…
+                        ★
                       </span>
                     ))}
                   </div>

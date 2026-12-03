@@ -22,6 +22,7 @@ import {
   rtdbGetCustomerAssets,
   rtdbGetOpiniones,
   rtdbGetProducts,
+  rtdbGetPublicStats,
   rtdbGetSettings,
   rtdbGetTheme,
   rtdbSubmitOpinion,
@@ -110,6 +111,9 @@ export const api = {
       withRtdbFallback(rtdbGetCombos, firestoreGetCombos, (combos) => combos.length === 0),
       'No pudimos cargar los combos.',
     ),
+
+  /** Contadores públicos para la prueba social del inicio. */
+  getPublicStats: () => wrap(rtdbGetPublicStats(), 'No pudimos cargar las estadísticas.'),
 
   content: {
     get: () =>

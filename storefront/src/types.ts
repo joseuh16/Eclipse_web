@@ -107,6 +107,14 @@ export interface PaymentSettings {
   updatedAt: string
 }
 
+/** Contadores públicos del negocio (nodo `estadisticas` de RTDB). */
+export interface PublicStats {
+  totalClientes: number
+  totalCuentas: number
+  totalPerfiles: number
+  updatedAt: string
+}
+
 /** Perfil del cliente autenticado, guardado en usuarios_clientes/<uid> de RTDB. */
 export interface CustomerProfile {
   uid: string

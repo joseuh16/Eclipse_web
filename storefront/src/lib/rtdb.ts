@@ -13,6 +13,7 @@ import type {
   PagedResult,
   PaymentSettings,
   Product,
+  PublicStats,
   ProductQuery,
   SiteContent,
   Theme,
@@ -277,6 +278,22 @@ export async function rtdbGetSettings(): Promise<PaymentSettings> {
     supportEmail: String(data.supportEmail ?? 'soporte@eclipse.digital'),
     paymentNote: String(data.paymentNote ?? 'Realiza tu pago y envía tu comprobante por WhatsApp con tu número de pedido para validar tu compra.'),
     updatedAt: String(data.updatedAt ?? new Date().toISOString()),
+  }
+}
+
+/** Contadores públicos de `estadisticas` (lectura abierta en las reglas). */
+export async function rtdbGetPublicStats(): Promise<PublicStats> {
+  const raw = (await readNode('estadisticas')) as Record<string, any> | null
+  const data = (raw ?? {}) as Record<string, any>
+  const count = (value: unknown) => {
+    const n = Number(value)
+    return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0
+  }
+  return {
+    totalClientes: count(data.total_clientes ?? data.total_usuarios_clientes ?? 0),
+    totalCuentas: count(data.total_cuentas ?? 0),
+    totalPerfiles: count(data.total_perfiles ?? 0),
+    updatedAt: String(data.ultima_actualizacion_usuarios_clientes ?? ''),
   }
 }
 
